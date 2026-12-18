@@ -1,36 +1,28 @@
 name: Test Coverage
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
 permissions:
   contents: write
-
 jobs:
   test:
     runs-on: ubuntu-latest
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: "3.10"
-
+        python-version: '3.10'
     - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
+      run: 'python -m pip install --upgrade pip
+
         pip install pytest pytest-cov requests
+
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
+        '
     - name: Run tests with coverage
-      run: |
-        pytest --cov=. --cov-report=xml --cov-report=term
+      run: 'pytest --cov=. --cov-report=xml --cov-report=term
 
+        '
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v4
       with:
@@ -38,28 +30,20 @@ jobs:
         fail_ci_if_error: true
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-
     - name: Fetch Codecov badge and coverage summary
-      run: |
-        # Download coverage badge SVG from Codecov
+      run: '# Download coverage badge SVG from Codecov
+
         sleep 30
-        curl -o coverage-badge.svg https://codecov.io/gh/aitor-ibarguren/llm_wrappers/branch/main/graph/badge.svg
-        
+
+        curl -o coverage-badge.svg https://codecov.io/gh/devops-research-lab/aitor-ibarguren--llm_wrappers-b/branch/main/graph/badge.svg
+
+
         # Generate a coverage summary file locally
+
         pytest --cov=. --cov-report=term-missing > coverage-summary.txt
 
+        '
     - name: Commit coverage badge and summary
-      run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "github-actions[bot]@users.noreply.github.com"
-
-        # Add files
-        git add coverage-badge.svg coverage-summary.txt
-
-        # Commit only if changes exist
-        if ! git diff --cached --quiet; then
-          git commit -m "Update coverage badge and summary [skip ci]"
-          git push origin HEAD:${GITHUB_REF#refs/heads/}
-        else
-          echo "No changes to commit"
-        fi
+      run: "git config user.name \"github-actions[bot]\"\ngit config user.email \"github-actions[bot]@users.noreply.github.com\"\n\n# Add files\ngit add coverage-badge.svg coverage-summary.txt\n\n# Commit only if changes exist\nif ! git diff --cached --quiet; then\n  git commit -m \"Update coverage badge and summary [skip ci]\"\n  git push origin HEAD:${GITHUB_REF#refs/heads/}\nelse\n  echo \"No changes to commit\"\nfi"
+'on':
+  workflow_dispatch: null
